@@ -14,34 +14,20 @@ It allows you to create custom grids, summon players, handle movement, and optio
 ## Usage
 
 ```python
-import GridGame as g
+import gridgame as g
 
-game = g.GridGame()
-game.initiate(6, 8, fillerBlock=".")  # 6x8 grid with dots
-game.allowMapResetting(True)
+g.initiate(8, 8)
+p = g.summon("P", 0, 0)
+g.allowMapResetting(True)
+g.keypress("UP", g.Movement.UP(p))
+g.keypress("DOWN", g.Movement.DOWN(p))
+g.keypress("LEFT", g.Movement.LEFT(p))
+g.keypress("RIGHT", g.Movement.RIGHT(p))
 
-player1 = game.summon("P", 2, 2)
+g.frame()
 
-@g.keypress(g.Keys.UP)
-def move_up():
-    g.Movement.UP(player1, game)
-
-@g.keypress(g.Keys.DOWN)
-def move_down():
-    g.Movement.DOWN(player1, game)
-
-# Show initial grid
-game.frame()
-
-# Simple input loop
 while True:
-    k = input("Press key (up/down/left/right, q to quit): ").lower()
-    if k == "q":
-        break
-    for key in g.Keys:
-        if k.value == k:
-            game.trigger_key(key)
-            break
+    g.listen()
 ```
 
 ## Installation
