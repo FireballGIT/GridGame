@@ -1,29 +1,19 @@
-
----
-
-### **pyproject.toml**
-
-```toml
-[build-system]
-requires = ["setuptools>=42", "wheel"]
-build-backend = "setuptools.build_meta"
-
 [project]
-name = "GridGame"
-version = "1.0.0-beta.1"
-description = "A simple text-based grid game engine in Python"
-readme = "README.md"
-requires-python = ">=3.8"
-license = {text = "Apache-2.0"}
+name = "gridgame_BAGSTUDIOS"
+version = "1.0.0"
 authors = [
-    { name="BAG Studios", email="gafutb@outlook.com" }
+  { name="FireballGIT", email="gafutb@outlook.com" },
 ]
-urls = { "Homepage" = "https://github.com/FireballGIT/GridGame" }
+description = "A package that you can use to make grid-based games. You can use keys with the keybind function, and make players."
+readme = "README.md"
+requires-python = ">=3.9"
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: Apache Software License",
-    "Operating System :: OS Independent"
+    "Operating System :: OS Independent",
 ]
+license = "MIT"
+license-files = ["LICEN[CS]E*"]
 
-[project.optional-dependencies]
-# Example: testing = ["pytest"]
+[project.urls]
+Homepage = "https://github.com/FireballGIT/GridGame"
+Issues = "https://github.com/FireballGIT/GridGame/issues"
