@@ -1,114 +1,162 @@
-# GridGame.py
-from enum import Enum
+import os
+import sys
+import time
 
-# ---------- Keys ----------
-class Keys(Enum):
-    UP = "up"
-    DOWN = "down"
-    LEFT = "left"
-    RIGHT = "right"
-    A = "a"
-    S = "s"
-    # add more if needed
+# =====================
+# INTERNAL STATE
+# =====================
+GRID = []
+GRID_WIDTH = 0
+GRID_HEIGHT = 0
+FILLER = " "
+WRAP_MAP = False
 
-# ---------- Player ----------
+PLAYERS = {}
+KEY_BINDS = {}
+
+# =====================
+# PLAYER
+# =====================
 class Player:
-    def __init__(self, char, x=0, y=0):
+    def __init__(self, char, x, y):
+        if len(char) != 1:
+            raise ValueError("Player character must be exactly 1 character")
+
         self.char = char
         self.x = x
         self.y = y
 
-# ---------- Movement ----------
+# =====================
+# KEYS
+# =====================
+class Keys:
+    # Arrow keys (Windows)
+    UP    = b"\xe0H"
+    DOWN  = b"\xe0P"
+    LEFT  = b"\xe0K"
+    RIGHT = b"\xe0M"
+
+    # Letters
+    A=b"a"; B=b"b"; C=b"c"; D=b"d"; E=b"e"
+    F=b"f"; G=b"g"; H=b"h"; I=b"i"; J=b"j"
+    K=b"k"; L=b"l"; M=b"m"; N=b"n"; O=b"o"
+    P=b"p"; Q=b"q"; R=b"r"; S=b"s"; T=b"t"
+    U=b"u"; V=b"v"; W=b"w"; X=b"x"; Y=b"y"; Z=b"z"
+
+    # Numbers
+    ZERO=b"0"; ONE=b"1"; TWO=b"2"; THREE=b"3"; FOUR=b"4"
+    FIVE=b"5"; SIX=b"6"; SEVEN=b"7"; EIGHT=b"8"; NINE=b"9"
+
+# =====================
+# GRID SETUP
+# =====================
+def initiate(height, width, fillerBlock=" "):
+    global GRID, GRID_HEIGHT, GRID_WIDTH, FILLER
+
+    GRID_HEIGHT = height
+    GRID_WIDTH = width
+    FILLER = fillerBlock
+
+    GRID = [
+        [FILLER for _ in range(GRID_WIDTH)]
+        for _ in range(GRID_HEIGHT)
+    ]
+
+    frame()
+
+# =====================
+# PLAYER CONTROL
+# =====================
+def summon(char, x, y):
+    player = Player(char, x, y)
+    PLAYERS[id(player)] = player
+    frame()
+    return player
+
+def allowMapResetting(value: bool):
+    global WRAP_MAP
+    WRAP_MAP = value
+
+# =====================
+# MOVEMENT
+# =====================
 class Movement:
     @staticmethod
-    def UP(player, game):
-        player.y -= 1
-        if game.wrap_map:
-            player.y %= game.height
-        else:
-            player.y = max(0, player.y)
-        game.frame()
+    def UP(player):
+        def action():
+            player.y -= 1
+            if WRAP_MAP:
+                player.y %= GRID_HEIGHT
+            frame()
+        return action
 
     @staticmethod
-    def DOWN(player, game):
-        player.y += 1
-        if game.wrap_map:
-            player.y %= game.height
-        else:
-            player.y = min(game.height-1, player.y)
-        game.frame()
+    def DOWN(player):
+        def action():
+            player.y += 1
+            if WRAP_MAP:
+                player.y %= GRID_HEIGHT
+            frame()
+        return action
 
     @staticmethod
-    def LEFT(player, game):
-        player.x -= 1
-        if game.wrap_map:
-            player.x %= game.width
-        else:
-            player.x = max(0, player.x)
-        game.frame()
+    def LEFT(player):
+        def action():
+            player.x -= 1
+            if WRAP_MAP:
+                player.x %= GRID_WIDTH
+            frame()
+        return action
 
     @staticmethod
-    def RIGHT(player, game):
-        player.x += 1
-        if game.wrap_map:
-            player.x %= game.width
-        else:
-            player.x = min(game.width-1, player.x)
-        game.frame()
+    def RIGHT(player):
+        def action():
+            player.x += 1
+            if WRAP_MAP:
+                player.x %= GRID_WIDTH
+            frame()
+        return action
 
-# ---------- GridGame ----------
-class GridGame:
-    def __init__(self):
-        self.width = 5
-        self.height = 5
-        self.players = []
-        self.wrap_map = False
-        self.keybinds = {}
-        self.filler = " "  # default filler
+# =====================
+# INPUT
+# =====================
+def keypress(key, func):
+    KEY_BINDS[key] = func
 
-    # Initialize grid
-    def initiate(self, height, width, fillerBlock=None):
-        self.width = width
-        self.height = height
-        self.players = []
-        self.filler = fillerBlock if fillerBlock is not None else " "
+def listen():
+    if os.name == "nt":
+        import msvcrt
+        key = msvcrt.getch()
+        if key in (b"\x00", b"\xe0"):
+            key += msvcrt.getch()
+    else:
+        key = sys.stdin.read(1).encode()
 
-    # Summon a player
-    def summon(self, char, x=0, y=0):
-        player = Player(char, x, y)
-        self.players.append(player)
-        return player
+    if key in KEY_BINDS:
+        KEY_BINDS[key]()
 
-    # Set wrap-around
-    def allowMapResetting(self, boolean=True):
-        self.wrap_map = boolean
+# =====================
+# RENDER
+# =====================
+def frame():
+    os.system("cls" if os.name == "nt" else "clear")
 
-    # Key binding decorator
-    def keypress(self, key):
-        def decorator(func):
-            self.keybinds[key] = func
-            return func
-        return decorator
+    grid = [
+        [FILLER for _ in range(GRID_WIDTH)]
+        for _ in range(GRID_HEIGHT)
+    ]
 
-    # Trigger a key action
-    def trigger_key(self, key):
-        if key in self.keybinds:
-            self.keybinds[key]()
-        else:
-            print(f"No function bound to {key}")
+    for p in PLAYERS.values():
+        if 0 <= p.x < GRID_WIDTH and 0 <= p.y < GRID_HEIGHT:
+            grid[p.y][p.x] = p.char
 
-    # Display grid
-    def display_grid(self):
-        print("=" * (self.width * 2 + 1))
-        for y in range(self.height):
-            row = "|"
-            for x in range(self.width):
-                p_here = [p for p in self.players if p.x == x and p.y == y]
-                row += (p_here[0].char if p_here else self.filler) + "|"
-            print(row)
-        print("=" * (self.width * 2 + 1))
+    for row in grid:
+        print("".join(row))
 
-    # Redraw grid (clears terminal)
-    def frame(self):
-        print("\033[H\033[J", end="")  # clear screen
-        self.display_grid()
+# =====================
+# GAME LOOP
+# =====================
+def run():
+    while True:
+        listen()
+        time.sleep(0.01)

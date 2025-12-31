@@ -1,1 +1,1 @@
-from .gridgame import GridGame, Player, Keys, Movement
+from .gridgame import *
